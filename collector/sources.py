@@ -69,6 +69,8 @@ def iddaa_events(catalog):
             fam = family_of(t, st, sov, cfg_name, oname)
             if not fam:
                 continue
+            if fam[0] == "IY":
+                continue                         # 29 Kas: İY skoru gelmediği için kaldırıldı
             mk = market_key(*fam)
             if fam[0] == "AU" and not (0.5 <= fam[1] <= 4.5):
                 continue
@@ -384,7 +386,12 @@ def oddspapi_history(fixture_id):
                 if not pnt.get("active", True) or not pnt.get("price"):
                     continue
                 try:
-                    s.append([_p(pnt["createdAt"].replace(".000Z", "Z")[:19] + "Z"), float(pnt["price"])])
+                    t_ = pnt.get("changedAt") or pnt.get("createdAt")
+                    if isinstance(t_, (int, float)):
+                        t_ = int(t_ / 1000) if t_ > 1e11 else int(t_)
+                    else:
+                        t_ = _p(str(t_).replace(".000Z", "Z")[:19] + "Z")
+                    s.append([t_, float(pnt["price"])])
                 except Exception:
                     continue
             if oc and s:

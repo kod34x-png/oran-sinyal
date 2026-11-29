@@ -127,3 +127,26 @@ def clv(m, s):
     if not a or not b:
         return None
     return {"src": src, "sig_odd": a, "close_odd": b, "clv": round(a / b - 1, 4)}
+
+
+def market_extra(m, key, until_ts):
+    """Limit ve Asya handikabı özetini sinyalle birlikte sakla (karneye geçer)."""
+    mkey, outc = key.split("|", 1)
+    src = m.get("src", {})
+    lim_key = "AH" if mkey == "MS" else mkey
+    lim = [p for p in (src.get("lim") or {}).get(lim_key, []) if p[0] <= until_ts]
+    out = {}
+    if lim:
+        out["lim_open"], out["lim_close"] = lim[0][1], lim[-1][1]
+    if mkey == "MS" and outc in ("1", "2"):
+        best = None
+        for k, s in (src.get("ah") or {}).items():
+            line, side = k[2:].split("|")
+            if side != outc:
+                continue
+            pts = [p for p in s if p[0] <= until_ts]
+            if len(pts) >= 2 and (best is None or abs(float(line)) < abs(float(best[0]))):
+                best = (line, round((pts[0][1] - pts[-1][1]) / pts[0][1], 4))
+        if best:
+            out["ah_line"], out["ah_drop"] = best
+    return out

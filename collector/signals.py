@@ -88,29 +88,16 @@ def compute(match, now_ts, until_ts=None, news_hits=None):
 
 
 def finalize(sig):
-    """Onaylara (sig['asia'], sig['pm']) ve habere göre son seviye."""
+    """29 Kasım kuralları: seviye = ham seviye. Haber ve onaylar gücü değiştirmez, etiket olur.
+    2.80 ve üstü oranlar ile zayıf sinyaller 'gölge': sitede görünmez, karnede izlenir."""
     raw = sig["raw_level"]
     conf = bool((sig.get("asia") or {}).get("confirm")) or bool((sig.get("pm") or {}).get("confirm"))
-    pin_drop = (sig.get("pin") or {}).get("drop", 0)
-    reasons = []
-    if sig.get("news"):
-        lvl = "zayif"
-        if raw != "zayif":
-            reasons.append("haber var, hareket açıklanabilir")
-    elif raw == "cok_guclu":
-        lvl = "cok_guclu" if conf else "guclu"
-        if not conf:
-            reasons.append("onay yok")
-    elif raw == "guclu":
-        lvl = "guclu" if (conf or pin_drop >= C.PIN_ALONE_GUCLU) else "zayif"
-        if lvl == "zayif":
-            reasons.append("onay yok")
-    else:
-        lvl = "zayif"
-    sig["level"] = lvl
+    sig["level"] = raw
     sig["confirmed"] = conf
-    sig["why_lower"] = reasons
-    sig["level_label"] = C.LEVEL_LABEL[lvl]
+    sig["why_lower"] = []
+    sig["level_label"] = C.LEVEL_LABEL[raw]
+    sig["longshot"] = sig["iddaa"]["cur"] >= C.MAX_ODD
+    sig["shadow"] = sig["longshot"] or raw not in C.SHOW_LEVELS
     return sig
 
 

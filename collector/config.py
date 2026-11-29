@@ -78,3 +78,9 @@ FOOTBALL_DATA_KEY = os.environ.get("FOOTBALL_DATA_KEY", "").strip()
 FOOTBALL_DATA_BASE = "https://api.football-data.org/v4"
 
 TSDB_BASE = "https://www.thesportsdb.com/api/v1/json/123"   # ücretsiz test anahtarı
+
+# 29 Kasım raporu kararları
+MAX_ODD = 2.80                 # bu oran ve üstü sitede gösterilmez (karnede gölge olarak izlenir)
+SHOW_LEVELS = ("guclu", "cok_guclu")   # sitede sadece güçlü ve üstü
+LOCK_MINUTES = (60, 45, 5)     # son tahmin kilitleri: karne üçünü de ölçer, 5 = eski kilit
+FINAL_WINDOW_MIN = 60          # maça bu kadar kala "Son tahmin" etiketi

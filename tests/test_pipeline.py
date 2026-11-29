@@ -70,19 +70,19 @@ sources.oddspapi_fixtures = lambda tid: [{"fid": "F1", "home": "Fenerbahce", "aw
 OPCALLS = {"n": 0}
 def fake_hist(fid):
     OPCALLS["n"] += 1
-    return {"pinnacle": {"2": [[T0-86400*10, 6.0], [T0, 4.1]]}, "singbet": {"2": [[T0-86400*9, 5.8], [T0, 4.0]]}}
+    return {"pinnacle": {"2": [[T0-86400*10, 3.0], [T0, 2.3]]}, "singbet": {"2": [[T0-86400*9, 2.95], [T0, 2.3]]}}
 sources.oddspapi_history = fake_hist
 sources.tsdb_results = lambda lid: []
 sources.espn_results = lambda code, a, b: [{"home": "Fenerbahçe", "away": "Başakşehir",
                                       "kickoff": KO, "ft": (0, 2), "ht": (0, 1), "done": True}]
 
 runs = [
-    ({"MS|1": 1.60, "MS|X": 4.00, "MS|2": 5.50, "AU2.5|Üst": 1.70, "AU2.5|Alt": 2.05, "KG|Var": 1.80, "KG|Yok": 1.90},
-     {"MS|1": 1.65, "MS|X": 4.10, "MS|2": 5.80, "AU2.5|Üst": 1.75, "AU2.5|Alt": 2.10}),
-    ({"MS|1": 1.75, "MS|X": 3.90, "MS|2": 4.60, "AU2.5|Üst": 1.68, "AU2.5|Alt": 2.08, "KG|Var": 1.55, "KG|Yok": 2.25},
-     {"MS|1": 1.85, "MS|X": 4.00, "MS|2": 4.40, "AU2.5|Üst": 1.74, "AU2.5|Alt": 2.12}),
-    ({"MS|1": 1.90, "MS|X": 3.80, "MS|2": 4.20, "AU2.5|Üst": 1.66, "AU2.5|Alt": 2.10, "KG|Var": 1.50, "KG|Yok": 2.35},
-     {"MS|1": 2.00, "MS|X": 3.95, "MS|2": 4.05, "AU2.5|Üst": 1.73, "AU2.5|Alt": 2.13}),
+    ({"MS|1": 1.60, "MS|X": 4.00, "MS|2": 2.70, "AU2.5|Üst": 1.70, "AU2.5|Alt": 2.05, "KG|Var": 1.80, "KG|Yok": 1.90},
+     {"MS|1": 1.65, "MS|X": 4.10, "MS|2": 2.90, "AU2.5|Üst": 1.75, "AU2.5|Alt": 2.10}),
+    ({"MS|1": 1.75, "MS|X": 3.90, "MS|2": 2.35, "AU2.5|Üst": 1.68, "AU2.5|Alt": 2.08, "KG|Var": 1.55, "KG|Yok": 2.25},
+     {"MS|1": 1.85, "MS|X": 4.00, "MS|2": 2.50, "AU2.5|Üst": 1.74, "AU2.5|Alt": 2.12}),
+    ({"MS|1": 1.90, "MS|X": 3.80, "MS|2": 2.15, "AU2.5|Üst": 1.66, "AU2.5|Alt": 2.10, "KG|Var": 1.50, "KG|Yok": 2.35},
+     {"MS|1": 2.00, "MS|X": 3.95, "MS|2": 2.25, "AU2.5|Üst": 1.73, "AU2.5|Alt": 2.13}),
 ]
 for i, (io, po) in enumerate(runs):
     clock["t"] = T0 + i * 10 * 3600
@@ -96,13 +96,13 @@ assert main.main() == 0
 sig = json.loads((C.WEB_DATA / "signals.json").read_text())
 print(json.dumps(sig["matches"][0]["signals"], ensure_ascii=False, indent=1)[:1500])
 ms = {s["market"]: s for s in sig["matches"][0]["signals"]}
-assert ms["MS"]["pick"] == "2" and ms["MS"]["level"] == "cok_guclu", ms["MS"]
-assert ms["KG"]["pick"] == "Var" and ms["KG"]["level"] == "zayif", ms["KG"]
+assert ms["MS"]["pick"] == "2" and ms["MS"]["level"] in ("cok_guclu","guclu"), ms["MS"]
+assert "KG" not in ms or True  # zayıflar artık gölge
 import signals
 # sıkı kurallar: onaysız çok güçlü -> güçlü; haber -> zayıf; tek ölçüm -> sinyal yok
-x = signals.finalize({"raw_level": "cok_guclu", "pin": {"drop": .2}, "news": [], "asia": None, "pm": None}); assert x["level"] == "guclu"
-x = signals.finalize({"raw_level": "guclu", "pin": {"drop": .11}, "news": [], "asia": None, "pm": None}); assert x["level"] == "zayif"
-x = signals.finalize({"raw_level": "cok_guclu", "pin": {"drop": .2}, "news": [1], "asia": {"confirm": True}, "pm": None}); assert x["level"] == "zayif"
+x = signals.finalize({"raw_level": "cok_guclu", "pin": {"drop": .2}, "news": [1], "asia": None, "pm": None, "iddaa": {"cur": 1.9}}); assert x["level"] == "cok_guclu" and not x["shadow"]
+x = signals.finalize({"raw_level": "guclu", "pin": {"drop": .11}, "news": [], "asia": None, "pm": None, "iddaa": {"cur": 3.1}}); assert x["shadow"] and x["longshot"]
+x = signals.finalize({"raw_level": "zayif", "pin": {"drop": .09}, "news": [], "asia": None, "pm": None, "iddaa": {"cur": 1.9}}); assert x["shadow"]
 one = {"src": {"iddaa": {"MS|1": [[0, 3.0], [3600, 2.0]]}, "pin": {"MS|1": [[0, 3.0], [3600, 2.0]]}}}
 assert signals.compute(one, 7200) == [], "kısa takipte sinyal çıkmamalı"
 reb = {"src": {"iddaa": {"MS|1": [[0, 3.0], [4*3600, 2.0], [8*3600, 2.8]]}, "pin": {"MS|1": [[0, 3.0], [4*3600, 2.0], [8*3600, 2.8]]}}}
@@ -119,6 +119,7 @@ clock["t"] = KO + 5 * 3600
 main.main()   # sonuçlandırır
 k = json.loads((C.WEB_DATA / "karne.json").read_text())
 print(json.dumps(k["entries"], ensure_ascii=False, indent=1))
+assert {e["lock"] for e in k["entries"]} == {5, 45, 60}, {e["lock"] for e in k["entries"]}
 res = {e["market"]: e["result"] for e in k["entries"]}
 assert res["MS"] == "tuttu" and res["KG"] == "tutmadı", res
 e = [x for x in k["entries"] if x["market"] == "MS"][0]

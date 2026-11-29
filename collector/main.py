@@ -126,20 +126,27 @@ def main():
     # 4) sinyaller (yaklaşan maçlar) + kilitleme
     upcoming, live_sigs = [], []
     for mid, m in list(hist["matches"].items()):
-        lock_ts = m["kickoff"] - 5 * 60
-        if ts >= lock_ts:
-            if not m.get("locked"):
-                news = (m.get("news_at_lock") or [])
-                sigs = signals.compute(m, lock_ts, until_ts=lock_ts, news_hits=news)
-                for s_ in sigs:
+        news = m.get("news_at_lock") or []
+        locks = m.setdefault("locks", {})
+        for lm in C.LOCK_MINUTES:
+            lt = m["kickoff"] - lm * 60
+            if ts >= lt and str(lm) not in locks:
+                sg = signals.compute(m, lt, until_ts=lt, news_hits=news)
+                for s_ in sg:
                     key = f"{s_['market']}|{s_['pick']}"
-                    s_["pm"] = enrich.pm_info(m, key, lock_ts)
+                    s_["pm"] = enrich.pm_info(m, key, lt)
                     s_["asia"] = enrich.asia_info(m, key)
                     s_["clv"] = enrich.clv(m, s_)
+                    s_["extra"] = enrich.market_extra(m, key, lt)
                     signals.finalize(s_)
                     s_.pop("spark", None)
+                sg.sort(key=signals.sort_key)
+                locks[str(lm)] = sg
+        if ts >= m["kickoff"] - 5 * 60:
+            if not m.get("locked"):
                 pending.append({"id": mid, "league": m.get("league", "TR1"), "home": m["home"], "away": m["away"],
-                                "kickoff": m["kickoff"], "signals": sigs, "tries": 0})
+                                "kickoff": m["kickoff"], "signals": locks.get("5", []),
+                                "locks": {k: v for k, v in locks.items() if k != "5"}, "tries": 0})
                 m["locked"] = True
             continue
         hours_left = (m["kickoff"] - ts) / 3600
@@ -221,6 +228,7 @@ def main():
             dropped.pop(key, None)
         m["last_shown"] = {f"{x['market']}|{x['pick']}": {k: x.get(k) for k in ("market", "market_label", "pick", "pick_label", "level", "iddaa", "pin")} for x in sigs}
         removed = [{**d["sig"], "removed_at": iso(d["ts"]), "reason": d["reason"]} for d in dropped.values()]
+        mins_left = (m["kickoff"] - ts) / 60
         lk = m.get("league", "TR1")
         upcoming.append({"id": mid, "league": lk, "league_name": LEAGUE.get(lk, {}).get("name", lk),
                          "home": m["home"], "away": m["away"],
@@ -228,7 +236,10 @@ def main():
                          "tracking_since": iso(m["first_seen"]),
                          "pinnacle": bool(m.get("pin_id")),
                          "pm_volume": round(m.get("pm_total") or 0),
-                         "signals": sigs, "removed": removed})
+                         "final": mins_left <= C.FINAL_WINDOW_MIN,
+                         "signals": [x for x in sigs if not x.get("shadow")],
+                         "shadow_count": sum(1 for x in sigs if x.get("shadow")),
+                         "removed": [x for x in removed if x.get("level") in C.SHOW_LEVELS and (x.get("iddaa") or {}).get("cur", 0) < C.MAX_ODD]})
 
     # 5) sonuçlar -> karne (lig lig)
     due = [p for p in pending if ts > p["kickoff"] + int(2.5 * 3600)]
@@ -258,21 +269,28 @@ def main():
             r = match_pair(p["home"], p["away"], p["kickoff"], cands, window_h=30)
             if not (r and r["done"] and r["ft"]):
                 continue
-            for s_ in p["signals"]:
-                ok = settle(s_["market"], s_["pick"], r["ft"], r["ht"])
-                unknown = s_["market"] == "IY" and r["ht"] is None
-                karne["entries"].append({
-                    "id": p["id"], "league": lk, "home": p["home"], "away": p["away"],
-                    "kickoff": iso(p["kickoff"]), "score": f"{r['ft'][0]}-{r['ft'][1]}",
-                    "ht": f"{r['ht'][0]}-{r['ht'][1]}" if r["ht"] else None,
-                    "market": s_["market"], "pick_label": s_["pick_label"],
-                    "level": s_["level"], "raw_level": s_.get("raw_level", s_["level"]), "confirmed": s_.get("confirmed"),
-                    "odd": s_["iddaa"]["cur"], "pin_odd": (s_["pin"] or {}).get("cur"),
-                    "news": bool(s_.get("news")), "late": s_.get("late", False),
-                    "pm": (s_.get("pm") or {}).get("confirm"), "asia": (s_.get("asia") or {}).get("confirm"),
-                    "clv": (s_.get("clv") or {}).get("clv"), "clv_src": (s_.get("clv") or {}).get("src"),
-                    "result": "bilinmiyor" if unknown else ("iade" if ok is None else ("tuttu" if ok else "tutmadı")),
-                })
+            variants = [("5", p["signals"])] + sorted((p.get("locks") or {}).items())
+            for lock_key, sigs_ in variants:
+                for s_ in sigs_:
+                    ok = settle(s_["market"], s_["pick"], r["ft"], r["ht"])
+                    unknown = s_["market"] == "IY" and r["ht"] is None
+                    ex = s_.get("extra") or {}
+                    karne["entries"].append({
+                        "id": p["id"], "league": lk, "home": p["home"], "away": p["away"],
+                        "kickoff": iso(p["kickoff"]), "score": f"{r['ft'][0]}-{r['ft'][1]}",
+                        "ht": f"{r['ht'][0]}-{r['ht'][1]}" if r["ht"] else None,
+                        "lock": int(lock_key),
+                        "market": s_["market"], "pick_label": s_["pick_label"],
+                        "level": s_["level"], "raw_level": s_.get("raw_level", s_["level"]), "confirmed": s_.get("confirmed"),
+                        "shadow": s_.get("shadow", False), "longshot": s_.get("longshot", False),
+                        "odd": s_["iddaa"]["cur"], "pin_odd": (s_["pin"] or {}).get("cur"),
+                        "news": bool(s_.get("news")), "late": s_.get("late", False),
+                        "pm": (s_.get("pm") or {}).get("confirm"), "asia": (s_.get("asia") or {}).get("confirm"),
+                        "clv": (s_.get("clv") or {}).get("clv"), "clv_src": (s_.get("clv") or {}).get("src"),
+                        "lim_open": ex.get("lim_open"), "lim_close": ex.get("lim_close"),
+                        "ah_line": ex.get("ah_line"), "ah_drop": ex.get("ah_drop"),
+                        "result": "bilinmiyor" if unknown else ("iade" if ok is None else ("tuttu" if ok else "tutmadı")),
+                    })
             settled_ids.add(p["id"])
     if failed:
         status["results"] = "hata: " + "; ".join(failed)[:200]
