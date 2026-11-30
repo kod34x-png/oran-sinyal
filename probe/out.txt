@@ -1,0 +1,7 @@
+fixture Manisa Futbol Kulubu - Bandirmaspor id1000009872735960
+== odds: HTTP 200
+keys: fixtureId,participant1Id,participant2Id,sportId,tournamentId,seasonId,statusId,hasOdds,startTime,trueStartTime,trueEndTime,updatedAt,bookmakerOdds
+bookmakers: 
+== historical-odds: HTTP 403
+keys: error
+bookmakers: 
