@@ -12,11 +12,14 @@ def get(path, params):
         return e.code, e.read().decode()[:600]
 fx = json.load(open("state/op_fixtures.json"))
 now = time.time()
-fids = [f for v in fx.values() for f in v["list"] if f["kickoff"] > now + 3600][:1]
-f = fids[0]
+big = [f for k, v in fx.items() if k not in ("TR1", "TR2") for f in v["list"] if f["kickoff"] > now + 3600]
+done = [f for v in fx.values() for f in v["list"] if now - 30*86400 < f["kickoff"] < now - 4*3600]
+f = big[0]
+g = done[-1] if done else big[0]
 out.append(f"fixture {f['home']} - {f['away']} {f['fid']}")
 for path, params in [("odds", {"fixtureId": f["fid"], "bookmakers": "pinnacle,singbet,sbobet"}),
-                     ("historical-odds", {"fixtureId": f["fid"], "bookmakers": "singbet"})]:
+                     ("historical-odds", {"fixtureId": g["fid"], "bookmakers": "pinnacle,singbet,sbobet"})]:
+    out.append(f"-- {path} için maç: " + (f if path == "odds" else g)["home"] + " - " + (f if path == "odds" else g)["away"])
     st, body = get(path, params)
     body = body.replace(KEY, "***")
     out.append(f"== {path}: HTTP {st}")
@@ -30,7 +33,7 @@ for path, params in [("odds", {"fixtureId": f["fid"], "bookmakers": "pinnacle,si
             out.append(f"{bk} keys: " + ",".join(list(v)[:15]))
             mk = v.get("markets") or {}
             out.append(f"{bk} markets: " + ",".join(list(mk)[:30]))
-            out.append(f"{bk} 101: " + json.dumps(mk.get("101"))[:900])
+            out.append(f"{bk} 101: " + json.dumps(mk.get("101"))[:500])
     except Exception:
         out.append(body[:600])
 open("probe/out.txt", "w").write("\n".join(out) + "\n")
