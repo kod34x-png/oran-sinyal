@@ -1,0 +1,29 @@
+fixture Bologna FC - AS Roma id1000002371945446
+-- odds için maç: Bologna FC - AS Roma
+== odds: HTTP 200
+error: None
+keys: fixtureId,participant1Id,participant2Id,sportId,tournamentId,seasonId,statusId,hasOdds,startTime,trueStartTime,trueEndTime,updatedAt,bookmakerOdds
+bookmakers: pinnacle,sbobet,singbet
+pinnacle keys: bookmakerIsActive,bookmakerFixtureId,fixturePath,suspended,markets
+pinnacle markets: 10170,1082,10610,10242,10883,102206,10492,102146,1076,108168,1072,101979,10258,1074,10288,10799,10224,10318,108,10284,1070,10879,10602,10131,101488,10881,10328,10875,101905,10256
+pinnacle 101: {"bookmakerMarketId": "line/29/2436/1640836422/3823227601/0/moneyline", "marketActive": true, "outcomes": {"103": {"players": {"0": {"active": true, "betslip": null, "bookmakerOutcomeId": "away", "bookmakerChangedAt": "2026-11-30T19:49:11.483Z", "changedAt": "2026-11-30T19:49:11.877Z", "limit": 2192.0, "playerName": null, "price": 1.684, "priceAmerican": "-146", "priceFractional": "13/19", "mainLine": true, "exchangeMeta": null}}}, "102": {"players": {"0": {"active": true, "betslip": null, "book
+sbobet keys: bookmakerIsActive,bookmakerFixtureId,fixturePath,suspended,markets
+sbobet markets: 102462,10492,101902,1010,10216,101,101919,10336,102526,10606,1078,10172,10494,10174,10219,1080,10208,10222,1076,10608
+sbobet 101: {"bookmakerMarketId": "782700147/10867374/1/0", "marketActive": true, "outcomes": {"101": {"players": {"0": {"active": true, "betslip": null, "bookmakerOutcomeId": "1", "bookmakerChangedAt": "2026-11-30T18:06:05.227Z", "changedAt": "2026-11-30T18:06:07.375Z", "limit": 3000.0, "playerName": null, "price": 4.12, "priceAmerican": "312", "priceFractional": "78/25", "mainLine": true, "exchangeMeta": null}}}, "102": {"players": {"0": {"active": true, "betslip": null, "bookmakerOutcomeId": "X", "bookma
+singbet keys: bookmakerIsActive,bookmakerFixtureId,fixturePath,suspended,markets
+singbet markets: 1074,1082,10176,102462,10336,10172,1076,10170,10608,10174,104,10222,10492,10208,10494,1078,101,10606,1010,1080
+singbet 101: {"bookmakerMarketId": "9215579/FT", "marketActive": true, "outcomes": {"101": {"players": {"0": {"active": true, "betslip": null, "bookmakerOutcomeId": "IOR_MH", "bookmakerChangedAt": null, "changedAt": "2026-11-30T11:07:09.785Z", "limit": null, "playerName": null, "price": 4.7, "priceAmerican": "370", "priceFractional": "37/10", "mainLine": true, "exchangeMeta": null}}}, "103": {"players": {"0": {"active": true, "betslip": null, "bookmakerOutcomeId": "IOR_MC", "bookmakerChangedAt": null, "chang
+-- historical-odds için maç: Arsenal FC - Manchester City
+== historical-odds: HTTP 200
+error: None
+keys: fixtureId,bookmakers
+bookmakers: pinnacle,sbobet,singbet
+pinnacle keys: markets
+pinnacle markets: 101,1010,101000,101030,101070,1012,10131,10134,10137,1014,10140,101424,101426,101428,10143,101430,101432,10146,101480,101482,101484,101486,101488,10149,101490,101539,101541,101543,101545,101547
+pinnacle 101: {"outcomes": {"101": {"players": {"0": [{"createdAt": "2026-11-09T07:26:01.814Z", "price": 2.06, "limit": 50.0, "active": true, "exchangeMeta": null}, {"createdAt": "2026-11-09T07:26:01.966Z", "price": 2.0, "limit": 50.0, "active": true, "exchangeMeta": null}, {"createdAt": "2026-11-09T07:26:02.116Z", "price": 2.0, "limit": 250.0, "active": true, "exchangeMeta": null}, {"createdAt": "2026-11-09T07:26:05.426Z", "price": 2.06, "limit": 250.0, "active": true, "exchangeMeta": null}, {"createdAt": "2
+sbobet keys: markets
+sbobet markets: 101,1010,1012,101394,1014,101532,101545,101547,101549,101551,101615,10166,10168,10170,10172,10174,10176,10178,10180,10182,10184,101902,101919,10208,10216,10219,10222,102462,102526,10256
+sbobet 101: {"outcomes": {"101": {"players": {"0": [{"createdAt": "2026-11-10T15:01:43.221Z", "price": 2.05, "limit": null, "active": true, "exchangeMeta": null}, {"createdAt": "2026-11-18T22:10:48.548Z", "price": 2.05, "limit": null, "active": false, "exchangeMeta": null}, {"createdAt": "2026-11-18T23:54:40.356Z", "price": 2.05, "limit": null, "active": true, "exchangeMeta": null}, {"createdAt": "2026-11-19T00:07:00.768Z", "price": 2.05, "limit": null, "active": false, "exchangeMeta": null}, {"createdAt": 
+singbet keys: markets
+singbet markets: 101,1010,101102,101104,101120,101127,101179,1012,101394,101396,1014,101532,101551,10168,10170,10172,10174,10176,10178,10180,10182,10208,10222,10226,10228,10242,10244,102462,10258,10336
+singbet 101: {"outcomes": {"101": {"players": {"0": [{"createdAt": "2026-11-09T21:45:57.926Z", "price": 2.06, "limit": null, "active": true, "exchangeMeta": null}, {"createdAt": "2026-11-10T16:31:25.890Z", "price": 2.04, "limit": null, "active": true, "exchangeMeta": null}, {"createdAt": "2026-11-10T17:16:04.369Z", "price": 2.009, "limit": null, "active": true, "exchangeMeta": null}, {"createdAt": "2026-11-13T04:07:06.349Z", "price": 2.009, "limit": null, "active": false, "exchangeMeta": null}, {"createdAt":
