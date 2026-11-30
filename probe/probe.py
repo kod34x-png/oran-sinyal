@@ -22,12 +22,15 @@ for path, params in [("odds", {"fixtureId": f["fid"], "bookmakers": "pinnacle,si
     out.append(f"== {path}: HTTP {st}")
     try:
         j = json.loads(body)
-        bks = j.get("bookmakers") or {}
+        bks = j.get("bookmakers") or j.get("bookmakerOdds") or {}
+        out.append("error: " + str(j.get("error"))[:300])
         out.append("keys: " + ",".join(list(j)[:20]))
         out.append("bookmakers: " + ",".join(bks))
         for bk, v in bks.items():
-            m = (v.get("markets") or {}).get("101") or {}
-            out.append(f"{bk} 101: " + json.dumps(m)[:700])
+            out.append(f"{bk} keys: " + ",".join(list(v)[:15]))
+            mk = v.get("markets") or {}
+            out.append(f"{bk} markets: " + ",".join(list(mk)[:30]))
+            out.append(f"{bk} 101: " + json.dumps(mk.get("101"))[:900])
     except Exception:
         out.append(body[:600])
 open("probe/out.txt", "w").write("\n".join(out) + "\n")
