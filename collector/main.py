@@ -52,7 +52,7 @@ def main():
     news_cache = load_json(NEWS, {})
     karne = load_json(KARNE, {"entries": []})
     status = {"iddaa": "ok", "pinnacle": "anahtar yok" if not C.PINNWIRE_KEY else "ok",
-              "polymarket": "ok", "asya": "anahtar yok" if not C.ODDSPAPI_KEY else "ok",
+              "polymarket": "ok", "asya": "anahtar yok" if not C.ODDSPAPI_KEY else "maç sonu",
               "news": "ok", "results": "ok"}
 
     # 1) iddaa
@@ -135,7 +135,7 @@ def main():
                 for s_ in sg:
                     key = f"{s_['market']}|{s_['pick']}"
                     s_["pm"] = enrich.pm_info(m, key, lt)
-                    s_["asia"] = enrich.asia_info(m, key)
+                    s_["asia"] = None   # Asya artık maç bittikten sonra (karne) ölçülüyor
                     s_["clv"] = enrich.clv(m, s_)
                     s_["extra"] = enrich.market_extra(m, key, lt)
                     signals.finalize(s_)
@@ -158,51 +158,6 @@ def main():
         sigs = signals.compute(m, ts, news_hits=news)
         enrich.remember_first(m, sigs, ts)
         live_sigs.append((mid, m, sigs))
-
-    # 4b) OddsPapi: güçlü+ maç sonucu sinyallerinde Asya keskin şirketleri + gerçek açılış
-    if C.ODDSPAPI_KEY:
-        q = enrich.quota_load()
-        opfix = load_json(OPFIX, {})
-        cands = []
-        for mid, m, sigs in live_sigs:
-            if (m.get("op") or {}).get("hist") is not None:
-                continue
-            if (m["kickoff"] - ts) / 3600 > C.ODDSPAPI_HIST_WINDOW_H:
-                continue
-            strong = [s_ for s_ in sigs if s_["market"] == "MS" and s_["raw_level"] in ("guclu", "cok_guclu")]
-            if strong:
-                cands.append((max(s_["iddaa"]["drop"] for s_ in strong), m))
-        cands.sort(key=lambda x: -x[0])
-        fetched = 0
-        for _, m in cands:
-            lg = LEAGUE.get(m.get("league"))
-            if not lg or not lg.get("op") or not enrich.quota_ok(q, hist=True):
-                continue
-            ent = opfix.get(m["league"])
-            if not ent or ts - ent["ts"] > C.ODDSPAPI_FIXTURE_REFRESH_H * 3600:
-                if not enrich.quota_ok(q):
-                    break
-                try:
-                    enrich.quota_use(q)
-                    opfix[m["league"]] = ent = {"ts": ts, "list": sources.oddspapi_fixtures(lg["op"])}
-                except Exception as e:
-                    status["asya"] = f"hata: {str(e)[:120]}"
-                    continue
-            fc = [(f, f["home"], f["away"], f["kickoff"]) for f in ent["list"]]
-            f = match_pair(m["home"], m["away"], m["kickoff"], fc, window_h=3)
-            if not f:
-                m["op"] = {"fid": None, "fetched": ts, "hist": {}}
-                continue
-            try:
-                enrich.quota_use(q, hist=True)
-                m["op"] = {"fid": f["fid"], "fetched": ts, "hist": sources.oddspapi_history(f["fid"])}
-                fetched += 1
-            except Exception as e:
-                status["asya"] = f"hata: {str(e)[:120]}"
-        enrich.quota_save(q)
-        save_json(OPFIX, opfix)
-        print(f"[oddspapi] {fetched} maç geçmişi alındı; ay: {q['used']}/{C.ODDSPAPI_MONTHLY_CAP}, bugün: {q['hist_today']}/{C.ODDSPAPI_DAILY_HIST}")
-        status["asya_kota"] = f"{q['used']}/{C.ODDSPAPI_MONTHLY_CAP}"
 
     for mid, m, sigs in live_sigs:
         for s_ in sigs:
@@ -241,7 +196,9 @@ def main():
                          "shadow_count": sum(1 for x in sigs if x.get("shadow")),
                          "removed": [x for x in removed if x.get("level") in C.SHOW_LEVELS and (x.get("iddaa") or {}).get("cur", 0) < C.MAX_ODD]})
 
-    # 5) sonuçlar -> karne (lig lig)
+    # 5) sonuçlar -> karne (lig lig); Asya geçmişi maç bitince (ücretsiz plan yalnız bitmiş maç veriyor)
+    opq = enrich.quota_load() if C.ODDSPAPI_KEY else None
+    opfix = load_json(OPFIX, {}) if C.ODDSPAPI_KEY else {}
     due = [p for p in pending if ts > p["kickoff"] + int(2.5 * 3600)]
     settled_ids, failed = set(), []
     for lk in sorted({p.get("league", "TR1") for p in due}):
@@ -270,6 +227,8 @@ def main():
             if not (r and r["done"] and r["ft"]):
                 continue
             variants = [("5", p["signals"])] + sorted((p.get("locks") or {}).items())
+            asia_hist = asia_after(p, variants, opq, opfix, ts, status)
+            fsig = (hist["matches"].get(p["id"]) or {}).get("first_sig") or {}
             for lock_key, sigs_ in variants:
                 for s_ in sigs_:
                     ok = settle(s_["market"], s_["pick"], r["ft"], r["ht"])
@@ -285,7 +244,9 @@ def main():
                         "shadow": s_.get("shadow", False), "longshot": s_.get("longshot", False),
                         "odd": s_["iddaa"]["cur"], "pin_odd": (s_["pin"] or {}).get("cur"),
                         "news": bool(s_.get("news")), "late": s_.get("late", False),
-                        "pm": (s_.get("pm") or {}).get("confirm"), "asia": (s_.get("asia") or {}).get("confirm"),
+                        "pm": (s_.get("pm") or {}).get("confirm"),
+                        **enrich.asia_at(asia_hist, s_, (fsig.get(f"{s_['market']}|{s_['pick']}") or {}).get("ts"),
+                                         p["kickoff"] - int(lock_key) * 60),
                         "clv": (s_.get("clv") or {}).get("clv"), "clv_src": (s_.get("clv") or {}).get("src"),
                         "lim_open": ex.get("lim_open"), "lim_close": ex.get("lim_close"),
                         "ah_line": ex.get("ah_line"), "ah_drop": ex.get("ah_drop"),
@@ -294,6 +255,10 @@ def main():
             settled_ids.add(p["id"])
     if failed:
         status["results"] = "hata: " + "; ".join(failed)[:200]
+    if opq is not None:
+        enrich.quota_save(opq)
+        save_json(OPFIX, opfix)
+        status["asya_kota"] = f"{opq['used']}/{C.ODDSPAPI_MONTHLY_CAP}"
     keep = []
     for p in pending:
         if p["id"] in settled_ids:
@@ -327,6 +292,33 @@ def main():
     print(f"[sinyal] {len(with_sig)} maçta sinyal, {len(upcoming)} maç takipte, {len(pending)} sonuç bekliyor")
     return 0 if status["iddaa"] == "ok" else 1
 
+
+
+def asia_after(p, variants, q, opfix, ts, status):
+    """Bitmiş maç için OddsPapi geçmişi (1 sorgu). Yalnız Maç Sonucu sinyali varsa."""
+    if q is None or not any(s_["market"] == "MS" for _, sg in variants for s_ in sg):
+        return None
+    lg = LEAGUE.get(p.get("league"))
+    if not lg or not lg.get("op") or not enrich.quota_ok(q, hist=True):
+        return None
+    try:
+        ent = opfix.get(p["league"])
+        fc = [(f, f["home"], f["away"], f["kickoff"]) for f in (ent or {}).get("list", [])]
+        f = match_pair(p["home"], p["away"], p["kickoff"], fc, window_h=3) if fc else None
+        if not f and (not ent or ts - ent["ts"] > 12 * 3600):
+            if not enrich.quota_ok(q):
+                return None
+            enrich.quota_use(q)
+            opfix[p["league"]] = ent = {"ts": ts, "list": sources.oddspapi_fixtures(lg["op"])}
+            fc = [(f, f["home"], f["away"], f["kickoff"]) for f in ent["list"]]
+            f = match_pair(p["home"], p["away"], p["kickoff"], fc, window_h=3)
+        if not f:
+            return None
+        enrich.quota_use(q, hist=True)
+        return sources.oddspapi_history(f["fid"])
+    except Exception as e:
+        status["asya"] = f"hata: {str(e)[:120]}"
+        return None
 
 if __name__ == "__main__":
     try:

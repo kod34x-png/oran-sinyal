@@ -359,7 +359,7 @@ def oddspapi_fixtures(tournament_id):
             k = parse_iso(f["startTime"].replace(".000Z", "Z"))
         except Exception:
             continue
-        if now - 6 * 3600 < k < now + 10 * 86400:
+        if now - 4 * 86400 < k < now + 10 * 86400:
             out.append({"fid": f["fixtureId"], "home": f.get("participant1Name"),
                         "away": f.get("participant2Name"), "kickoff": k})
     return out

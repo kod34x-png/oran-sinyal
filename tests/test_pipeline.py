@@ -70,7 +70,8 @@ sources.oddspapi_fixtures = lambda tid: [{"fid": "F1", "home": "Fenerbahce", "aw
 OPCALLS = {"n": 0}
 def fake_hist(fid):
     OPCALLS["n"] += 1
-    return {"pinnacle": {"2": [[T0-86400*10, 3.0], [T0, 2.3]]}, "singbet": {"2": [[T0-86400*9, 2.95], [T0, 2.3]]}}
+    return {"pinnacle": {"2": [[T0-86400*10, 3.0], [T0, 2.3]]},
+            "singbet": {"2": [[T0-86400*9, 2.95], [T0+20*3600, 2.7], [KO-2*3600, 2.3]]}}
 sources.oddspapi_history = fake_hist
 sources.tsdb_results = lambda lid: []
 sources.espn_results = lambda code, a, b: [{"home": "Fenerbahçe", "away": "Başakşehir",
@@ -90,7 +91,7 @@ for i, (io, po) in enumerate(runs):
     sources.iddaa_events = fake_iddaa(io)
     sources.pinnacle_events = fake_pin(po)
     assert main.main() == 0
-clock["t"] = KO - 6 * 3600          # 6 saat kala: OddsPapi devreye girer
+clock["t"] = KO - 6 * 3600          # 6 saat kala: OddsPapi artık maç öncesi çağrılmaz
 assert main.main() == 0
 
 sig = json.loads((C.WEB_DATA / "signals.json").read_text())
@@ -108,8 +109,7 @@ assert signals.compute(one, 7200) == [], "kısa takipte sinyal çıkmamalı"
 reb = {"src": {"iddaa": {"MS|1": [[0, 3.0], [4*3600, 2.0], [8*3600, 2.8]]}, "pin": {"MS|1": [[0, 3.0], [4*3600, 2.0], [8*3600, 2.8]]}}}
 assert signals.compute(reb, 9*3600) == [], "geri dönen düşüş sinyal olmamalı"
 assert ms["MS"]["pm"]["confirm"] is True, ms["MS"]["pm"]
-assert ms["MS"]["asia"]["confirm"] is True and OPCALLS["n"] == 1, (ms["MS"].get("asia"), OPCALLS)
-q = json.loads((C.STATE_DIR / "quota.json").read_text()); assert q["used"] == 2, q
+assert ms["MS"]["asia"] is None and OPCALLS["n"] == 0, (ms["MS"].get("asia"), OPCALLS)
 
 # maç sonrası
 clock["t"] = KO + 4 * 3600
@@ -123,7 +123,10 @@ assert {e["lock"] for e in k["entries"]} == {5, 45, 60}, {e["lock"] for e in k["
 res = {e["market"]: e["result"] for e in k["entries"]}
 assert res["MS"] == "tuttu" and res["KG"] == "tutmadı", res
 e = [x for x in k["entries"] if x["market"] == "MS"][0]
-assert e["pm"] is True and e["asia"] is True and e["clv"] is not None and e["clv"] >= 0, e
+assert e["pm"] is True and e["asia"] is True and e["asia_drop"] > 0.1 and e["clv"] is not None and e["clv"] >= 0, e
+assert OPCALLS["n"] == 1, OPCALLS          # maç başına tek geçmiş sorgusu (kilitler aynı veriyi kullanır)
+q = json.loads((C.STATE_DIR / "quota.json").read_text()); assert q["used"] == 2, q   # fikstür + geçmiş
+assert all(x["asia"] is None for x in k["entries"] if x["market"] != "MS")
 import signals as _sg
 reb = {"src": {"pin": {"AU3.5|Üst": [[0, 3.05], [3600, 2.61], [7200, 2.85]]}}}
 assert _sg.drop_reason(reb, "AU3.5|Üst", 7200).startswith("Oran geri döndü"), _sg.drop_reason(reb, "AU3.5|Üst", 7200)

@@ -106,6 +106,37 @@ def asia_info(m, key):
             "confirm": bool(asia) and max(asia) >= C.ASIA_CONFIRM_DROP}
 
 
+def _price_at(series, t):
+    """series: [[ts, price], ...] sıralı. t anındaki son fiyat (yoksa ilk fiyat)."""
+    last = None
+    for ts_, pr in series:
+        if ts_ <= t:
+            last = pr
+        else:
+            break
+    return last if last is not None else (series[0][1] if series else None)
+
+
+def asia_at(hist, s, first_ts, lock_ts):
+    """Karne alanları: sinyalin ilk görüldüğü andan kilit anına kadar Asya şirketlerinde düşüş."""
+    if not hist or s["market"] != "MS":
+        return {"asia": None, "asia_drop": None}
+    oc = s["pick"]
+    t0 = first_ts or lock_ts - 6 * 3600
+    drops = []
+    for bk in C.ASIA_BOOKS:
+        ser = (hist.get(bk) or {}).get(oc)
+        if not ser:
+            continue
+        a, b = _price_at(ser, t0), _price_at(ser, lock_ts)
+        if a and b:
+            drops.append((a - b) / a)
+    if not drops:
+        return {"asia": None, "asia_drop": None}
+    d = max(drops)
+    return {"asia": d >= C.ASIA_CONFIRM_DROP, "asia_drop": round(d, 4)}
+
+
 # ---------------- Kapanış testi ----------------
 def remember_first(m, sigs, ts):
     fs = m.setdefault("first_sig", {})
