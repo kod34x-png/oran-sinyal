@@ -1,0 +1,12 @@
+fixture Manisa Futbol Kulubu - Bandirmaspor id1000009872735960
+== odds: HTTP 200
+error: None
+keys: fixtureId,participant1Id,participant2Id,sportId,tournamentId,seasonId,statusId,hasOdds,startTime,trueStartTime,trueEndTime,updatedAt,bookmakerOdds
+bookmakers: pinnacle
+pinnacle keys: bookmakerIsActive,bookmakerFixtureId,fixturePath,suspended,markets
+pinnacle markets: 10604,1074,1078,10496,10174,1012,1010,10208,1014,108,10176,101902,1064,1068,10492,1072,10224,1080,1070,10240,1076,10258,10494,101905,1066,10490,10600,10608,101,102220
+pinnacle 101: {"bookmakerMarketId": "line/29/2578/1641323759/3823045493/0/moneyline", "marketActive": true, "outcomes": {"103": {"players": {"0": {"active": true, "betslip": null, "bookmakerOutcomeId": "away", "bookmakerChangedAt": "2026-11-30T14:51:30.860Z", "changedAt": "2026-11-30T14:51:31.178Z", "limit": 100.0, "playerName": null, "price": 3.04, "priceAmerican": "204", "priceFractional": "51/25", "mainLine": true, "exchangeMeta": null}}}, "101": {"players": {"0": {"active": true, "betslip": null, "bookmakerOutcomeId": "home", "bookmakerChangedAt": "2026-11-30T14:51:30.860Z", "changedAt": "2026-11-30T14:51:31.178Z", "limit": 100.0, "playerName": null, "price": 2.3, "priceAmerican": "130", "priceFractional": "13/10", "mainLine": true, "exchangeMeta": null}}}, "102": {"players": {"0": {"active": true, "betslip": null, "bookmakerOutcomeId": "draw", "bookmakerChangedAt": "2026-11-30T14:51:30.860Z", "ch
+== historical-odds: HTTP 403
+error: {'message': 'Restricted access to historical odds.', 'code': 'RESTRICTED_ACCESS', 'details': 'Historical odds are only available for finished fixtures on the free plan. Please upgrade your subscription to access historical odds for upcoming and live fixtures.'}
+keys: error
+bookmakers: 
