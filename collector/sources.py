@@ -402,6 +402,53 @@ def oddspapi_history(fixture_id):
     return out
 
 
+# ---------------- Kalshi (bitmiş maç fiyat geçmişi, anahtarsız) ----------------
+KX_ALIAS = {"PSG": "Paris Saint Germain", "Stade Rennais": "Rennes", "Man City": "Manchester City",
+            "Man United": "Manchester United", "Atletico": "Atletico Madrid", "Inter": "Inter"}
+
+
+def kalshi_events(series, since_ts):
+    """-> [{"home","away","kickoff","markets":[{"ticker","label","strike"}]}] (sonuçlanmış maçlar)"""
+    out, cur = [], ""
+    for _ in range(5):
+        prm = {"series_ticker": series, "status": "settled", "limit": 200,
+               "with_nested_markets": "true", "min_close_ts": since_ts}
+        if cur:
+            prm["cursor"] = cur
+        raw = http_json(f"{C.KALSHI_BASE}/events", prm)
+        for ev in raw.get("events") or []:
+            t = [KX_ALIAS.get(x.strip(), x.strip()) for x in (ev.get("title") or "").split(":")[0].split(" vs ")]
+            ms = ev.get("markets") or []
+            if len(t) != 2 or not ms or not ms[0].get("occurrence_datetime"):
+                continue
+            try:
+                k = parse_iso(ms[0]["occurrence_datetime"]) - C.KALSHI_OCC_OFFSET_H * 3600
+            except Exception:
+                continue
+            out.append({"home": t[0].strip(), "away": t[1].strip(), "kickoff": k,
+                        "markets": [{"ticker": m["ticker"], "label": m.get("yes_sub_title") or "",
+                                     "strike": m.get("floor_strike")} for m in ms]})
+        cur = raw.get("cursor")
+        if not cur or not raw.get("events"):
+            break
+    return out
+
+
+def kalshi_candles(series, ticker, start_ts, end_ts):
+    """-> [[ts, olasılık, hacim], ...] saatlik (son işlem, yoksa alış/satış ortası)"""
+    raw = http_json(f"{C.KALSHI_BASE}/series/{series}/markets/{ticker}/candlesticks",
+                    {"start_ts": start_ts, "end_ts": end_ts, "period_interval": 60})
+    out = []
+    for c in raw.get("candlesticks") or []:
+        p = (c.get("price") or {}).get("close_dollars")
+        if not p:
+            b, a = (c.get("yes_bid") or {}).get("close_dollars"), (c.get("yes_ask") or {}).get("close_dollars")
+            p = (float(b) + float(a)) / 2 if b and a else None
+        if p:
+            out.append([int(c["end_period_ts"]), float(p), float(c.get("volume_fp") or 0)])
+    return out
+
+
 # ---------------- football-data.org (yedek skor) ----------------
 def football_data_results(code, date_from, date_to):
     """date_* = 'YYYY-MM-DD'"""

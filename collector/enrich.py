@@ -181,3 +181,39 @@ def market_extra(m, key, until_ts):
         if best:
             out["ah_line"], out["ah_drop"] = best
     return out
+
+
+# ---------------- Kalshi (karne ölçümü) ----------------
+def kalshi_market(ev, s):
+    """Sinyalin Kalshi karşılığı -> (ticker, yön) ; yön=+1 'evet' fiyatı, -1 'hayır'."""
+    from util import team_sim
+    mk, pick = s["market"], s["pick"]
+    if mk == "MS":
+        if pick == "X":
+            return next(((m["ticker"], 1) for m in ev["markets"] if m["label"] == "Tie"), None)
+        teams = [m for m in ev["markets"] if m["label"] != "Tie"]
+        if len(teams) != 2 or pick not in ("1", "2"):
+            return None
+        me, other = (ev["home"], ev["away"]) if pick == "1" else (ev["away"], ev["home"])
+        best = max(teams, key=lambda m: team_sim(m["label"], me) - team_sim(m["label"], other))
+        return best["ticker"], 1
+    if mk.startswith("AU") and pick in ("Alt", "Üst"):
+        line = float(mk[2:])
+        for m in ev["markets"]:
+            if m["strike"] is not None and abs(float(m["strike"]) - line) < 0.01:
+                return m["ticker"], (1 if pick == "Üst" else -1)
+    return None
+
+
+def kalshi_at(candles, sign, lock_ts):
+    """Kilit anında adil olasılık (seçilen taraf), son 24 saatteki değişim ve hacim."""
+    if not candles:
+        return {"kal_p": None, "kal_move": None, "kal_vol": None}
+    p1 = _price_at([[c[0], c[1]] for c in candles], lock_ts)
+    before = [c for c in candles if c[0] <= lock_ts - 24 * 3600]
+    p0 = before[-1][1] if before else None
+    f = (lambda p: p) if sign == 1 else (lambda p: 1 - p)
+    vol = sum(c[2] for c in candles if lock_ts - 24 * 3600 < c[0] <= lock_ts)
+    return {"kal_p": round(f(p1), 3) if p1 is not None else None,
+            "kal_move": round(f(p1) - f(p0), 3) if (p1 is not None and p0 is not None) else None,
+            "kal_vol": round(vol)}

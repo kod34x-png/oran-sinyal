@@ -74,6 +74,22 @@ def fake_hist(fid):
             "singbet": {"2": [[T0-86400*9, 2.95], [T0+20*3600, 2.7], [KO-2*3600, 2.3]]}}
 sources.oddspapi_history = fake_hist
 sources.tsdb_results = lambda lid: []
+KXCALLS = {"ev": 0, "c": 0}
+def fake_kx_events(series, since):
+    KXCALLS["ev"] += 1
+    if series == "KXSUPERLIGGAME":
+        return [{"home": "Fenerbahce", "away": "Basaksehir", "kickoff": KO,
+                 "markets": [{"ticker": "T-FEN", "label": "Fenerbahce", "strike": None},
+                             {"ticker": "T-BAS", "label": "Basaksehir", "strike": None},
+                             {"ticker": "T-TIE", "label": "Tie", "strike": None}]}]
+    return [{"home": "Fenerbahce", "away": "Basaksehir", "kickoff": KO,
+             "markets": [{"ticker": "T-O25", "label": "Over 2.5", "strike": 2.5}]}]
+def fake_kx_candles(series, ticker, a, b):
+    KXCALLS["c"] += 1
+    assert ticker in ("T-BAS", "T-O25"), ticker
+    return [[KO - 30 * 3600, 0.30, 1000], [KO - 3 * 3600, 0.38, 5000], [KO - 1800, 0.40, 9000]]
+sources.kalshi_events = fake_kx_events
+sources.kalshi_candles = fake_kx_candles
 sources.espn_results = lambda code, a, b: [{"home": "Fenerbahçe", "away": "Başakşehir",
                                       "kickoff": KO, "ft": (0, 2), "ht": (0, 1), "done": True}]
 
@@ -127,6 +143,10 @@ assert e["pm"] is True and e["asia"] is True and e["asia_drop"] > 0.1 and e["clv
 assert OPCALLS["n"] == 1, OPCALLS          # maç başına tek geçmiş sorgusu (kilitler aynı veriyi kullanır)
 q = json.loads((C.STATE_DIR / "quota.json").read_text()); assert q["used"] == 2, q   # fikstür + geçmiş
 assert all(x["asia"] is None for x in k["entries"] if x["market"] != "MS")
+e60 = [x for x in k["entries"] if x["market"] == "MS" and x["lock"] == 60][0]
+assert e60["kal_p"] == 0.38 and e60["kal_move"] == 0.08 and e60["kal_vol"] == 5000, e60
+assert KXCALLS["c"] <= 2, KXCALLS          # pick başına tek fiyat geçmişi (kilitler paylaşır)
+assert enrich.kalshi_at([[0, 0.6, 1], [90000, 0.5, 2]], -1, 90000)["kal_move"] == 0.1
 import signals as _sg
 reb = {"src": {"pin": {"AU3.5|Üst": [[0, 3.05], [3600, 2.61], [7200, 2.85]]}}}
 assert _sg.drop_reason(reb, "AU3.5|Üst", 7200).startswith("Oran geri döndü"), _sg.drop_reason(reb, "AU3.5|Üst", 7200)

@@ -181,7 +181,7 @@ function renderSig(){
   document.getElementById("quiet").innerHTML = q.length ? `<div class="quiet"><h4>Sinyalsiz takipteki maçlar (${q.length})</h4>${q.slice(0,40).map(x=>`<div><span>${esc(x.home)} – ${esc(x.away)}</span><small>${esc(lgName(x.league))} · ${fmtKO(x.kickoff_iso)}</small></div>`).join("")}</div>` : "";
 
   const st = d.status||{};
-  const lab = {iddaa:"iddaa",pinnacle:"Pinnacle",polymarket:"Polymarket",asya:"Asya",asya_kota:"Asya aylık kota (maç sonu)",news:"Haberler",results:"Skorlar"};
+  const lab = {iddaa:"iddaa",pinnacle:"Pinnacle",polymarket:"Polymarket",asya:"Asya",asya_kota:"Asya aylık kota (maç sonu)",news:"Haberler",results:"Skorlar",kalshi:"Kalshi (maç sonu)"};
   document.getElementById("status").innerHTML = "Kaynaklar: " + Object.entries(st).map(([k,v])=>`${lab[k]||k} <span class="${v==="ok"||k==="asya_kota"?"ok":"bad"}">${v==="ok"?"✓":esc(v)}</span>`).join(" · ") +
    `<p class="note"><b>Kurallar (29 Kasım):</b> Sadece güçlü ve çok güçlü sinyaller gösterilir. Çok güçlü = Pinnacle en az %12 + iddaa en az %4 düşüş; güçlü = Pinnacle en az %10. 2.80 ve üstü oranlar gösterilmez. Haber ve Polymarket gücü değiştirmez, etiket olarak görünür. Asya şirketleri (Singbet, SBOBet) maç bittikten sonra karnede ölçülür. Maça 60 dakika kala her maç için tek "Son tahmin" gösterilir. Bu araç kazanç garantisi vermez.</p>`;
 }

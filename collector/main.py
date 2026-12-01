@@ -201,6 +201,8 @@ def main():
     opfix = load_json(OPFIX, {}) if C.ODDSPAPI_KEY else {}
     due = [p for p in pending if ts > p["kickoff"] + int(2.5 * 3600)]
     settled_ids, failed = set(), []
+    kx_cache = {}
+    status["kalshi"] = "ok"
     for lk in sorted({p.get("league", "TR1") for p in due}):
         group = [p for p in due if p.get("league", "TR1") == lk]
         d0 = datetime.fromtimestamp(min(p["kickoff"] for p in group), tz=timezone.utc) - timedelta(days=1)
@@ -229,6 +231,7 @@ def main():
             variants = [("5", p["signals"])] + sorted((p.get("locks") or {}).items())
             asia_hist = asia_after(p, variants, opq, opfix, ts, status)
             fsig = (hist["matches"].get(p["id"]) or {}).get("first_sig") or {}
+            kal = kalshi_after(p, lk, variants, kx_cache, status)
             for lock_key, sigs_ in variants:
                 for s_ in sigs_:
                     ok = settle(s_["market"], s_["pick"], r["ft"], r["ht"])
@@ -248,6 +251,7 @@ def main():
                         **enrich.asia_at(asia_hist, s_, (fsig.get(f"{s_['market']}|{s_['pick']}") or {}).get("ts"),
                                          p["kickoff"] - int(lock_key) * 60),
                         "clv": (s_.get("clv") or {}).get("clv"), "clv_src": (s_.get("clv") or {}).get("src"),
+                        **kal(s_, p["kickoff"] - int(lock_key) * 60),
                         "lim_open": ex.get("lim_open"), "lim_close": ex.get("lim_close"),
                         "ah_line": ex.get("ah_line"), "ah_drop": ex.get("ah_drop"),
                         "result": "bilinmiyor" if unknown else ("iade" if ok is None else ("tuttu" if ok else "tutmadı")),
@@ -319,6 +323,44 @@ def asia_after(p, variants, q, opfix, ts, status):
     except Exception as e:
         status["asya"] = f"hata: {str(e)[:120]}"
         return None
+
+def kalshi_after(p, lk, variants, cache, status):
+    """Bitmiş maç için Kalshi fiyat geçmişi; dönen fonksiyon (sinyal, kilit_ts) -> karne alanları."""
+    empty = lambda s_, t: {"kal_p": None, "kal_move": None, "kal_vol": None}
+    kx = (LEAGUE.get(lk) or {}).get("kx")
+    if not kx:
+        return empty
+    try:
+        cand = {}
+        for _, sg in variants:
+            for s_ in sg:
+                ser = f"KX{kx}" + ("GAME" if s_["market"] == "MS" else "TOTAL")
+                if s_["market"] == "MS" or s_["market"].startswith("AU"):
+                    cand.setdefault(ser, []).append(s_)
+        found = {}
+        for ser, sigs_ in cand.items():
+            if ser not in cache:
+                cache[ser] = sources.kalshi_events(ser, p["kickoff"] - 5 * 86400)
+            ev = match_pair(p["home"], p["away"], p["kickoff"],
+                            [(e, e["home"], e["away"], e["kickoff"]) for e in cache[ser]], window_h=4)
+            if not ev:
+                continue
+            for s_ in sigs_:
+                key = f"{s_['market']}|{s_['pick']}"
+                if key in found:
+                    continue
+                mt = enrich.kalshi_market(ev, s_)
+                if mt:
+                    found[key] = (sources.kalshi_candles(ser, mt[0], p["kickoff"] - 72 * 3600, p["kickoff"]), mt[1])
+
+        def f(s_, lock_ts):
+            c = found.get(f"{s_['market']}|{s_['pick']}")
+            return enrich.kalshi_at(c[0], c[1], lock_ts) if c else empty(s_, lock_ts)
+        return f
+    except Exception as e:
+        status["kalshi"] = f"hata: {str(e)[:120]}"
+        return empty
+
 
 if __name__ == "__main__":
     try:

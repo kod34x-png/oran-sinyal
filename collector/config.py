@@ -10,13 +10,13 @@ WEB_DATA = ROOT / "web" / "data"
 IDDAA_BASE = "https://sportsbookv2.iddaa.com/sportsbook"
 # Ligler: iddaa adı (ci çalışırken bulunur, yedek ci), Pinnacle adı, ESPN kodu, haber dili
 LEAGUES = [
-    {"key": "TR1", "name": "Süper Lig", "op": 52, "pm": "10292", "fd": None,      "iddaa": "Türkiye Süper Lig",     "ci": 584,  "pin": "Turkey - Super League",   "espn": "tur.1", "lang": "tr"},
+    {"key": "TR1", "kx": "SUPERLIG", "name": "Süper Lig", "op": 52, "pm": "10292", "fd": None,      "iddaa": "Türkiye Süper Lig",     "ci": 584,  "pin": "Turkey - Super League",   "espn": "tur.1", "lang": "tr"},
     {"key": "TR2", "name": "1. Lig", "op": 98, "pm": None, "fd": None, "tsdb": 4676,         "iddaa": "Türkiye 1. Lig",        "ci": 1980, "pin": "Turkey - 1st League",     "espn": "tur.2", "lang": "tr"},
-    {"key": "ENG", "name": "Premier Lig", "op": 17, "pm": "10188", "fd": "PL",    "iddaa": "İngiltere Premier Lig", "ci": 43,   "pin": "England - Premier League", "espn": "eng.1", "lang": "en"},
-    {"key": "ESP", "name": "La Liga", "op": 8, "pm": "10193", "fd": "PD",        "iddaa": "İspanya La Liga",       "ci": 129,  "pin": "Spain - La Liga",         "espn": "esp.1", "lang": "en"},
-    {"key": "ITA", "name": "Serie A", "op": 23, "pm": "10203", "fd": "SA",        "iddaa": "İtalya Serie A",        "ci": None, "pin": "Italy - Serie A",         "espn": "ita.1", "lang": "en"},
-    {"key": "GER", "name": "Bundesliga", "op": 35, "pm": "10194", "fd": "BL1",     "iddaa": "Almanya Bundesliga",    "ci": 45,   "pin": "Germany - Bundesliga",    "espn": "ger.1", "lang": "en"},
-    {"key": "FRA", "name": "Ligue 1", "op": 34, "pm": "10195", "fd": "FL1",        "iddaa": "Fransa Ligue 1",        "ci": 381,  "pin": "France - Ligue 1",        "espn": "fra.1", "lang": "en"},
+    {"key": "ENG", "kx": "EPL", "name": "Premier Lig", "op": 17, "pm": "10188", "fd": "PL",    "iddaa": "İngiltere Premier Lig", "ci": 43,   "pin": "England - Premier League", "espn": "eng.1", "lang": "en"},
+    {"key": "ESP", "kx": "LALIGA", "name": "La Liga", "op": 8, "pm": "10193", "fd": "PD",        "iddaa": "İspanya La Liga",       "ci": 129,  "pin": "Spain - La Liga",         "espn": "esp.1", "lang": "en"},
+    {"key": "ITA", "kx": "SERIEA", "name": "Serie A", "op": 23, "pm": "10203", "fd": "SA",        "iddaa": "İtalya Serie A",        "ci": None, "pin": "Italy - Serie A",         "espn": "ita.1", "lang": "en"},
+    {"key": "GER", "kx": "BUNDESLIGA", "name": "Bundesliga", "op": 35, "pm": "10194", "fd": "BL1",     "iddaa": "Almanya Bundesliga",    "ci": 45,   "pin": "Germany - Bundesliga",    "espn": "ger.1", "lang": "en"},
+    {"key": "FRA", "kx": "LIGUE1", "name": "Ligue 1", "op": 34, "pm": "10195", "fd": "FL1",        "iddaa": "Fransa Ligue 1",        "ci": 381,  "pin": "France - Ligue 1",        "espn": "fra.1", "lang": "en"},
 ]
 
 # Pinnacle (PinnWire). Anahtar yoksa bu kaynak atlanır.
@@ -78,6 +78,11 @@ FOOTBALL_DATA_KEY = os.environ.get("FOOTBALL_DATA_KEY", "").strip()
 FOOTBALL_DATA_BASE = "https://api.football-data.org/v4"
 
 TSDB_BASE = "https://www.thesportsdb.com/api/v1/json/123"   # ücretsiz test anahtarı
+
+# Kalshi (ABD düzenlemeli tahmin borsası, anahtarsız herkese açık veri). 1 Aralık 2026'da eklendi:
+# maç bitince kilit anındaki adil olasılık ve son 24 saatteki fiyat hareketi karneye yazılır (kurallara girmez).
+KALSHI_BASE = "https://api.elections.kalshi.com/trade-api/v2"
+KALSHI_OCC_OFFSET_H = 3        # Kalshi "occurrence" zamanı = başlama + ~3 saat
 
 # 29 Kasım raporu kararları
 MAX_ODD = 2.80                 # bu oran ve üstü sitede gösterilmez (karnede gölge olarak izlenir)
