@@ -87,5 +87,6 @@ KALSHI_OCC_OFFSET_H = 3        # Kalshi "occurrence" zamanı = başlama + ~3 saa
 # 29 Kasım raporu kararları
 MAX_ODD = 2.80                 # bu oran ve üstü sitede gösterilmez (karnede gölge olarak izlenir)
 SHOW_LEVELS = ("guclu", "cok_guclu")   # sitede sadece güçlü ve üstü
+HIDE_LATE = True               # 15 Aralık 2026: geç hareketler gölge (geri almak için False)
 LOCK_MINUTES = (60, 45, 5)     # son tahmin kilitleri: karne üçünü de ölçer, 5 = eski kilit
 FINAL_WINDOW_MIN = 60          # maça bu kadar kala "Son tahmin" etiketi

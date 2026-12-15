@@ -160,13 +160,31 @@ def clv(m, s):
     return {"src": src, "sig_odd": a, "close_odd": b, "clv": round(a / b - 1, 4)}
 
 
+OUTCOMES = {"MS": ("1", "X", "2")}
+
+
+def fair_prob(m, key, t):
+    """Pinnacle oranlarından payı ayıklanmış olasılık (iddaa oranı x bu - 1 = beklenen getiri)."""
+    mkey, outc = key.split("|", 1)
+    outs = OUTCOMES.get(mkey) or (("Alt", "Üst") if mkey.startswith("AU") else None)
+    if not outs or outc not in outs:
+        return None
+    inv = {}
+    for o in outs:
+        pts = [p for p in (m.get("src", {}).get("pin") or {}).get(f"{mkey}|{o}", []) if p[0] <= t]
+        if not pts or not pts[-1][1]:
+            return None
+        inv[o] = 1 / pts[-1][1]
+    return round(inv[outc] / sum(inv.values()), 4)
+
+
 def market_extra(m, key, until_ts):
     """Limit ve Asya handikabı özetini sinyalle birlikte sakla (karneye geçer)."""
     mkey, outc = key.split("|", 1)
     src = m.get("src", {})
     lim_key = "AH" if mkey == "MS" else mkey
     lim = [p for p in (src.get("lim") or {}).get(lim_key, []) if p[0] <= until_ts]
-    out = {}
+    out = {"fair_p": fair_prob(m, key, until_ts)}
     if lim:
         out["lim_open"], out["lim_close"] = lim[0][1], lim[-1][1]
     if mkey == "MS" and outc in ("1", "2"):

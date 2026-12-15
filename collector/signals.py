@@ -89,7 +89,7 @@ def compute(match, now_ts, until_ts=None, news_hits=None):
 
 def finalize(sig):
     """29 Kasım kuralları: seviye = ham seviye. Haber ve onaylar gücü değiştirmez, etiket olur.
-    2.80 ve üstü oranlar ile zayıf sinyaller 'gölge': sitede görünmez, karnede izlenir."""
+    2.80 ve üstü oranlar, zayıf sinyaller ve (HIDE_LATE) geç hareketler 'gölge': sitede görünmez, karnede izlenir."""
     raw = sig["raw_level"]
     conf = bool((sig.get("asia") or {}).get("confirm")) or bool((sig.get("pm") or {}).get("confirm"))
     sig["level"] = raw
@@ -97,12 +97,21 @@ def finalize(sig):
     sig["why_lower"] = []
     sig["level_label"] = C.LEVEL_LABEL[raw]
     sig["longshot"] = sig["iddaa"]["cur"] >= C.MAX_ODD
-    sig["shadow"] = sig["longshot"] or raw not in C.SHOW_LEVELS
+    sig["shadow"] = sig["longshot"] or raw not in C.SHOW_LEVELS or (C.HIDE_LATE and bool(sig.get("late")))
     return sig
 
 
 def sort_key(s):
     return (-C.LEVELS.index(s["level"]), -((s.get("pin") or {}).get("drop") or s["iddaa"]["drop"]))
+
+
+def hidden_reason(sig):
+    """Gösterilen sinyal hâlâ var ama gölgeye düştü: sitede neden görünmüyor?"""
+    if sig.get("longshot"):
+        return f"Oran {C.MAX_ODD:.2f} sınırını geçti"
+    if sig["level"] not in C.SHOW_LEVELS:
+        return "Gücü azaldı"
+    return "Düşüş son saatlere sıkıştı (geç hareket)"
 
 
 def drop_reason(match, key, now_ts, has_news=False):

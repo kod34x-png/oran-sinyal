@@ -171,17 +171,19 @@ def main():
             s_["history"] = [[iso(t), l] for t, l in lh[-4:]]
         sigs.sort(key=signals.sort_key)
         # Kalkan sinyaller: bir saat boyunca "kalktı" notuyla gösterilir
-        cur_keys = {f"{x['market']}|{x['pick']}" for x in sigs}
+        hidden = {f"{x['market']}|{x['pick']}": x for x in sigs if x.get("shadow")}
+        cur_keys = {f"{x['market']}|{x['pick']}" for x in sigs if not x.get("shadow")}
         dropped = m.setdefault("dropped", {})
         for key, prev in (m.get("last_shown") or {}).items():
             if key in cur_keys:
                 dropped.pop(key, None)
                 continue
             if key not in dropped:
-                dropped[key] = {"ts": ts, "sig": prev, "reason": signals.drop_reason(m, key, ts, bool(m.get("news_at_lock")))}
+                dropped[key] = {"ts": ts, "sig": prev, "reason": signals.hidden_reason(hidden[key]) if key in hidden
+                                else signals.drop_reason(m, key, ts, bool(m.get("news_at_lock")))}
         for key in [k for k, d in dropped.items() if ts - d["ts"] > 3600 or k in cur_keys]:
             dropped.pop(key, None)
-        m["last_shown"] = {f"{x['market']}|{x['pick']}": {k: x.get(k) for k in ("market", "market_label", "pick", "pick_label", "level", "iddaa", "pin")} for x in sigs}
+        m["last_shown"] = {f"{x['market']}|{x['pick']}": {k: x.get(k) for k in ("market", "market_label", "pick", "pick_label", "level", "iddaa", "pin")} for x in sigs if not x.get("shadow")}
         removed = [{**d["sig"], "removed_at": iso(d["ts"]), "reason": d["reason"]} for d in dropped.values()]
         mins_left = (m["kickoff"] - ts) / 60
         lk = m.get("league", "TR1")
@@ -254,6 +256,7 @@ def main():
                         **kal(s_, p["kickoff"] - int(lock_key) * 60),
                         "lim_open": ex.get("lim_open"), "lim_close": ex.get("lim_close"),
                         "ah_line": ex.get("ah_line"), "ah_drop": ex.get("ah_drop"),
+                        "fair_p": ex.get("fair_p"),
                         "result": "bilinmiyor" if unknown else ("iade" if ok is None else ("tuttu" if ok else "tutmadı")),
                     })
             settled_ids.add(p["id"])

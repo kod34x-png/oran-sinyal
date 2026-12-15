@@ -120,6 +120,8 @@ import signals
 x = signals.finalize({"raw_level": "cok_guclu", "pin": {"drop": .2}, "news": [1], "asia": None, "pm": None, "iddaa": {"cur": 1.9}}); assert x["level"] == "cok_guclu" and not x["shadow"]
 x = signals.finalize({"raw_level": "guclu", "pin": {"drop": .11}, "news": [], "asia": None, "pm": None, "iddaa": {"cur": 3.1}}); assert x["shadow"] and x["longshot"]
 x = signals.finalize({"raw_level": "zayif", "pin": {"drop": .09}, "news": [], "asia": None, "pm": None, "iddaa": {"cur": 1.9}}); assert x["shadow"]
+x = signals.finalize({"raw_level": "guclu", "late": True, "pin": {"drop": .11}, "news": [], "asia": None, "pm": None, "iddaa": {"cur": 1.9}}); assert x["shadow"] and "geç" in signals.hidden_reason(x)
+x = signals.finalize({"raw_level": "guclu", "late": False, "pin": {"drop": .11}, "news": [], "asia": None, "pm": None, "iddaa": {"cur": 1.9}}); assert not x["shadow"]
 one = {"src": {"iddaa": {"MS|1": [[0, 3.0], [3600, 2.0]]}, "pin": {"MS|1": [[0, 3.0], [3600, 2.0]]}}}
 assert signals.compute(one, 7200) == [], "kısa takipte sinyal çıkmamalı"
 reb = {"src": {"iddaa": {"MS|1": [[0, 3.0], [4*3600, 2.0], [8*3600, 2.8]]}, "pin": {"MS|1": [[0, 3.0], [4*3600, 2.0], [8*3600, 2.8]]}}}
@@ -144,6 +146,7 @@ assert OPCALLS["n"] == 1, OPCALLS          # maç başına tek geçmiş sorgusu 
 q = json.loads((C.STATE_DIR / "quota.json").read_text()); assert q["used"] == 2, q   # fikstür + geçmiş
 assert all(x["asia"] is None for x in k["entries"] if x["market"] != "MS")
 e60 = [x for x in k["entries"] if x["market"] == "MS" and x["lock"] == 60][0]
+assert 0.35 < e60["fair_p"] < 0.45, e60
 assert e60["kal_p"] == 0.38 and e60["kal_move"] == 0.08 and e60["kal_vol"] == 5000, e60
 assert KXCALLS["c"] <= 2, KXCALLS          # pick başına tek fiyat geçmişi (kilitler paylaşır)
 assert enrich.kalshi_at([[0, 0.6, 1], [90000, 0.5, 2]], -1, 90000)["kal_move"] == 0.1

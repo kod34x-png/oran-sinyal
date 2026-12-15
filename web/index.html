@@ -183,7 +183,7 @@ function renderSig(){
   const st = d.status||{};
   const lab = {iddaa:"iddaa",pinnacle:"Pinnacle",polymarket:"Polymarket",asya:"Asya",asya_kota:"Asya aylık kota (maç sonu)",news:"Haberler",results:"Skorlar",kalshi:"Kalshi (maç sonu)"};
   document.getElementById("status").innerHTML = "Kaynaklar: " + Object.entries(st).map(([k,v])=>`${lab[k]||k} <span class="${v==="ok"||k==="asya_kota"?"ok":"bad"}">${v==="ok"?"✓":esc(v)}</span>`).join(" · ") +
-   `<p class="note"><b>Kurallar (29 Kasım):</b> Sadece güçlü ve çok güçlü sinyaller gösterilir. Çok güçlü = Pinnacle en az %12 + iddaa en az %4 düşüş; güçlü = Pinnacle en az %10. 2.80 ve üstü oranlar gösterilmez. Haber ve Polymarket gücü değiştirmez, etiket olarak görünür. Asya şirketleri (Singbet, SBOBet) maç bittikten sonra karnede ölçülür. Maça 60 dakika kala her maç için tek "Son tahmin" gösterilir. Bu araç kazanç garantisi vermez.</p>`;
+   `<p class="note"><b>Kurallar (29 Kasım):</b> Sadece güçlü ve çok güçlü sinyaller gösterilir. Çok güçlü = Pinnacle en az %12 + iddaa en az %4 düşüş; güçlü = Pinnacle en az %10. 2.80 ve üstü oranlar gösterilmez. Düşüşün çoğu son 12 saate sıkışmışsa da gösterilmez (15 Aralık). Haber ve Polymarket gücü değiştirmez, etiket olarak görünür. Asya şirketleri (Singbet, SBOBet) maç bittikten sonra karnede ölçülür. Maça 60 dakika kala her maç için tek "Son tahmin" gösterilir. Bu araç kazanç garantisi vermez.</p>`;
 }
 
 function summarize(entries, keyFn){
@@ -230,7 +230,7 @@ function renderKarne(){
   const lockE = inLg.filter(e=>!isShadow(e) && e.lock!=null);
   const byLock = summarize(lockE, e=>"l"+lockOf(e));
   const shadowE = inLg.filter(e=>lockOf(e)===5 && isShadow(e));
-  const byShadow = summarize(shadowE, e=>e.odd>=2.8?"long":"weak");
+  const byShadow = summarize(shadowE, e=>e.odd>=2.8?"long":["guclu","cok_guclu"].includes(e.level)?"late":"weak");
   const byConf = {...summarize(E.filter(e=>e.asia!=null), e=>e.asia?"asya_ok":"asya_no"), ...summarize(E.filter(e=>e.pm!=null), e=>e.pm?"pm_ok":"pm_no")};
   const clvRows = LVL_ORDER.map(l=>{
     const xs = E.filter(e=>e.level===l && e.clv!=null).map(e=>e.clv);
@@ -244,7 +244,7 @@ function renderKarne(){
      <p class="note">Getiri: her sinyale 1 birim, maç başlamadan önceki son iddaa oranıyla oynanmış gibi hesaplanır.</p></div>
    <div class="box"><h3>Son tahmin zamanı</h3>${tableHtml(byLock, ["l60","l45","l5"], k=>({l60:"60 dk kala",l45:"45 dk kala",l5:"5 dk kala"}[k]))}
      <p class="note">Aynı maçların sinyalleri üç ayrı anda kilitlenir. Hangisinin daha iyi tuttuğu "60 mı 45 mi" kararını verecek. 29 Kasım'dan sonraki maçlar.</p></div>
-   <div class="box"><h3>Gizlenen sinyaller</h3>${tableHtml(byShadow, ["long","weak"], k=>({long:"2.80 ve üstü",weak:"Zayıf"}[k]))}
+   <div class="box"><h3>Gizlenen sinyaller</h3>${tableHtml(byShadow, ["long","weak","late"], k=>({long:"2.80 ve üstü",weak:"Zayıf",late:"Geç hareket"}[k]))}
      <p class="note">Sitede gösterilmiyor; kararın doğru olup olmadığını görmek için izleniyor.</p></div>
    <div class="box"><h3>Kapanış testi</h3>${clvRows?`<table><tr><th></th><th>Sinyal</th><th>Düşüş sürdü</th><th>Ort. fark</th></tr>${clvRows}</table>`:`<p class="note">Henüz veri yok.</p>`}
      <p class="note">Sinyal ilk çıktığındaki oran ile maç başlarkenki oran karşılaştırılır. Oran düşmeye devam ettiyse sinyal gerçek bilgiyi yakalamıştır. Bu ölçü tutma oranından çok daha hızlı anlam kazanır.</p></div>
