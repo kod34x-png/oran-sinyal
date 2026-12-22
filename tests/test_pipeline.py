@@ -153,5 +153,20 @@ assert enrich.kalshi_at([[0, 0.6, 1], [90000, 0.5, 2]], -1, 90000)["kal_move"] =
 import signals as _sg
 reb = {"src": {"pin": {"AU3.5|Üst": [[0, 3.05], [3600, 2.61], [7200, 2.85]]}}}
 assert _sg.drop_reason(reb, "AU3.5|Üst", 7200).startswith("Oran geri döndü"), _sg.drop_reason(reb, "AU3.5|Üst", 7200)
+# ilk 11 penceresi yoğun ölçümü (gölge)
+import burst as _b
+_b.HIST = C.STATE_DIR / "hb.json"; _b.BURST = C.STATE_DIR / "burst.json"
+T0 = 10**9
+(C.STATE_DIR / "hb.json").write_text(json.dumps({"matches": {
+    "1": {"home": "A", "away": "B", "kickoff": T0 + 3600, "pin_id": 7, "league": "TR1"},
+    "2": {"home": "C", "away": "D", "kickoff": T0 + 5 * 3600, "pin_id": 8, "league": "TR1"}}}))
+ide = [{"iddaa_id": 1, "league": "TR1", "home": "A", "away": "B", "kickoff": T0 + 3600, "odds": {"MS|1": 1.9, "KG|Var": 1.7}},
+       {"iddaa_id": 2, "league": "TR1", "home": "C", "away": "D", "kickoff": T0 + 5 * 3600, "odds": {"MS|1": 2.0}}]
+pie = [{"pin_id": 7, "league": "TR1", "home": "A", "away": "B", "kickoff": T0 + 3600, "odds": {"MS|1": 2.1, "AU2.5|Üst": 1.9}}]
+assert _b.run(T0, ide, pie) == 1
+bj = json.loads((C.STATE_DIR / "burst.json").read_text())
+assert list(bj["matches"]) == ["1"] and bj["matches"]["1"]["snaps"][0][1] == {"MS|1": 1.9}, bj
+assert bj["matches"]["1"]["snaps"][0][2] == {"MS|1": 2.1, "AU2.5|Üst": 1.9}, bj
+assert _b.run(T0 + 3 * 3600, ide, pie) == 0      # pencerede maç yok
 print("TÜM TESTLER GEÇTİ")
 shutil.rmtree(tmp)

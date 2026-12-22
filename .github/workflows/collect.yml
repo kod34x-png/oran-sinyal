@@ -37,18 +37,24 @@ jobs:
           fails=0
           while true; do
             start=$(date +%s)
-            git pull -q --rebase || true
+            git pull -q --rebase --autostash || true
             echo "::group::Toplama $(date -u +%H:%MZ)"
             python collector/main.py || fails=$((fails+1))
             echo "::endgroup::"
             git add state web/data
             if ! git diff --cached --quiet; then
               git commit -q -m "veri: $(date -u +%Y-%m-%dT%H:%MZ)"
-              for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+              for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done
             fi
             now=$(date +%s)
             next=$(( start + 1800 ))
             if [ $next -ge $end ]; then break; fi
+            # arada: ilk 11 penceresi yoğun ölçümü (gölge; hata ana döngüyü bozmaz)
+            while [ $(( $(date +%s) + 240 )) -lt $next ]; do
+              sleep 240
+              python collector/burst.py || true
+            done
+            now=$(date +%s)
             [ $next -gt $now ] && sleep $(( next - now ))
           done
           echo "Toplama hataları: $fails"

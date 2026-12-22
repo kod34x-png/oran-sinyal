@@ -90,3 +90,8 @@ SHOW_LEVELS = ("guclu", "cok_guclu")   # sitede sadece güçlü ve üstü
 HIDE_LATE = True               # 15 Aralık 2026: geç hareketler gölge (geri almak için False)
 LOCK_MINUTES = (60, 45, 5)     # son tahmin kilitleri: karne üçünü de ölçer, 5 = eski kilit
 FINAL_WINDOW_MIN = 60          # maça bu kadar kala "Son tahmin" etiketi
+
+# 22 Aralık 2026: ilk 11 penceresi yoğun ölçümü (gölge, kurala girmez) — collector/burst.py
+BURST_FROM_MIN, BURST_TO_MIN = 80, 35   # maça bu kadar dakika kala ölç
+BURST_EVERY_SEC = 240                   # ana toplamalar arasında ölçüm aralığı
+BURST_MAX_PIN_CALLS_DAY = 150           # Pinnacle kotasını korumak için günlük tavan
