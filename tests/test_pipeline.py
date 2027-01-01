@@ -147,6 +147,7 @@ q = json.loads((C.STATE_DIR / "quota.json").read_text()); assert q["used"] == 2,
 assert all(x["asia"] is None for x in k["entries"] if x["market"] != "MS")
 e60 = [x for x in k["entries"] if x["market"] == "MS" and x["lock"] == 60][0]
 assert 0.35 < e60["fair_p"] < 0.45, e60
+assert "pin_ev_close" in e60 and (e60["pin_ev_close"] is None or -0.5 < e60["pin_ev_close"] < 0.5), e60
 assert e60["kal_p"] == 0.38 and e60["kal_move"] == 0.08 and e60["kal_vol"] == 5000, e60
 assert KXCALLS["c"] <= 2, KXCALLS          # pick başına tek fiyat geçmişi (kilitler paylaşır)
 assert enrich.kalshi_at([[0, 0.6, 1], [90000, 0.5, 2]], -1, 90000)["kal_move"] == 0.1

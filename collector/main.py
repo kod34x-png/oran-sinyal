@@ -257,6 +257,8 @@ def main():
                         "lim_open": ex.get("lim_open"), "lim_close": ex.get("lim_close"),
                         "ah_line": ex.get("ah_line"), "ah_drop": ex.get("ah_drop"),
                         "fair_p": ex.get("fair_p"),
+                        # 1 Oca 2027 (ölçüm, kural değil): ilk sinyal anındaki Pinnacle oranı x kapanıştaki adil olasılık - 1
+                        "pin_ev_close": enrich.pin_ev_close(hist["matches"].get(p["id"]) or {}, s_, fsig, p["kickoff"]),
                         "result": "bilinmiyor" if unknown else ("iade" if ok is None else ("tuttu" if ok else "tutmadı")),
                     })
             settled_ids.add(p["id"])

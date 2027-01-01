@@ -178,6 +178,17 @@ def fair_prob(m, key, t):
     return round(inv[outc] / sum(inv.values()), 4)
 
 
+def pin_ev_close(m, s, fsig, kickoff):
+    """Sinyal Pinnacle'da (ilk görüldüğü anki fiyatla) oynansaydı kapanış adil fiyatına göre beklenen getiri."""
+    try:
+        key = f"{s['market']}|{s['pick']}"
+        odd = (fsig.get(key) or {}).get("pin")
+        fp = fair_prob(m, key, kickoff)
+        return round(odd * fp - 1, 4) if odd and fp else None
+    except Exception:
+        return None
+
+
 def market_extra(m, key, until_ts):
     """Limit ve Asya handikabı özetini sinyalle birlikte sakla (karneye geçer)."""
     mkey, outc = key.split("|", 1)
