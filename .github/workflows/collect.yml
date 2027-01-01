@@ -40,6 +40,7 @@ jobs:
             git pull -q --rebase --autostash || true
             echo "::group::Toplama $(date -u +%H:%MZ)"
             python collector/main.py || fails=$((fails+1))
+            python collector/outrights.py || true   # uzun vadeli pazar gölge ölçümü (12 saatte bir)
             echo "::endgroup::"
             git add state web/data
             if ! git diff --cached --quiet; then

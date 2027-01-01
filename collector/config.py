@@ -94,4 +94,4 @@ FINAL_WINDOW_MIN = 60          # maça bu kadar kala "Son tahmin" etiketi
 # 22 Aralık 2026: ilk 11 penceresi yoğun ölçümü (gölge, kurala girmez) — collector/burst.py
 BURST_FROM_MIN, BURST_TO_MIN = 80, 35   # maça bu kadar dakika kala ölç
 BURST_EVERY_SEC = 240                   # ana toplamalar arasında ölçüm aralığı
-BURST_MAX_PIN_CALLS_DAY = 150           # Pinnacle kotasını korumak için günlük tavan
+BURST_MAX_PIN_CALLS_DAY = 40            # PinnWire deneme planı günde 100 istek; ana döngü ~48 kullanır (1 Oca 2027)

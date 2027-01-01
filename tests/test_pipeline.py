@@ -168,5 +168,16 @@ bj = json.loads((C.STATE_DIR / "burst.json").read_text())
 assert list(bj["matches"]) == ["1"] and bj["matches"]["1"]["snaps"][0][1] == {"MS|1": 1.9}, bj
 assert bj["matches"]["1"]["snaps"][0][2] == {"MS|1": 2.1, "AU2.5|Üst": 1.9}, bj
 assert _b.run(T0 + 3 * 3600, ide, pie) == 0      # pencerede maç yok
+# uzun vadeli pazarlar (gölge)
+import outrights as _o
+_o.OUT = C.STATE_DIR / "outrights.json"
+fi = lambda: {"Almanya Bundesliga - Şampiyon Kim Olur": {"Bayern Münih": 1.32, "Bayer Leverkusen": 5.4, "Köln": 500.0}}
+fp = lambda slug: {"Bayern Munich": (0.65, 0.66), "Bayer Leverkusen": (0.21, 0.211), "FC Koln": (0.0, 0.004)}
+assert _o.run(T0, fi, fp) == 1
+oj = json.loads(_o.OUT.read_text())
+rows = oj["snaps"][0]["m"]["Almanya Bundesliga - Şampiyon Kim Olur"]
+assert [r[0] for r in rows] == ["Bayern Münih", "Bayer Leverkusen"], rows   # ince pazar (Köln) atlandı
+assert abs(rows[1][4] - (5.4 * 0.2105 - 1)) < 1e-3, rows
+assert _o.run(T0 + 3600, fi, fp) == 0 and len(json.loads(_o.OUT.read_text())["snaps"]) == 1   # 12 saat dolmadan yeniden çekmez
 print("TÜM TESTLER GEÇTİ")
 shutil.rmtree(tmp)
