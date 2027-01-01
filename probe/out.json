@@ -1,0 +1,287 @@
+{
+ "probes": [
+  {
+   "path": "/v1/me",
+   "status": 200,
+   "shape": {
+    "plan": "trial",
+    "ws_addon": false,
+    "provider": "",
+    "paid_until": null,
+    "sse": false,
+    "created_at": "2026-11-06 15:32:13",
+    "limits": {
+     "per_sec": null,
+     "per_min": 20,
+     "per_day": 100
+    },
+    "usage": {
+     "today": 21,
+     "last_sec": 0,
+     "per_second": [
+      60,
+      0
+     ],
+     "per_minute": [
+      60,
+      0
+     ]
+    },
+    "referral": {
+     "code": "r_bc537b9b",
+     "link": "https://pinnwire.com/?ref=r_bc537b9b",
+     "percent": 20,
+     "signups": 0,
+     "paying": 0,
+     "unpaid_cents": 0,
+     "paid_out_cents": 0,
+     "recent": [
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "path": "/kit/v1/markets",
+   "params": {
+    "sport_id": 1
+   },
+   "status": 200,
+   "shape": {
+    "sport_id": 1,
+    "last": 1798795827712,
+    "generated_at": "2027-01-01T09:30:28.094Z",
+    "events": [
+     12,
+     {
+      "event_id": 1642758941,
+      "sport_id": 1,
+      "league_id": 1766,
+      "league_name": "Australia - A League",
+      "home": "Western Sydney Wanderers",
+      "away": "Macarthur FC",
+      "starts": "2027-01-01T08:00:00Z",
+      "start_ts": "2027-01-01T08:00:00Z",
+      "event_type": "live",
+      "units": "Regular",
+      "parent_id": 1642472447,
+      "is_have_odds": true
+     }
+    ]
+   }
+  },
+  {
+   "path": "iddaa events type=1",
+   "status": 200,
+   "n": 239,
+   "live": 239,
+   "sample": {
+    "i": 3510878,
+    "bri": 77245936,
+    "v": 1081180697,
+    "hn": "Estoril-Praia",
+    "an": "Marítimo",
+    "sid": 1,
+    "s": 0,
+    "bp": 0,
+    "il": true,
+    "mbc": 1,
+    "m": [
+     0,
+     null
+    ],
+    "ci": 566
+   }
+  },
+  {
+   "path": "iddaa events type=2",
+   "status": 200,
+   "n": 106,
+   "live": 0,
+   "sample": {
+    "i": 3173387,
+    "bri": 379384,
+    "v": 1084112704,
+    "n": "İngiltere Premier Lig - Cyrstal Palace L",
+    "sid": 1,
+    "s": 0,
+    "bp": 0,
+    "il": false,
+    "mbc": 1,
+    "m": [
+     1,
+     {
+      "i": 79434565,
+      "t": 3,
+      "st": 1,
+      "v": 1084112706,
+      "s": 1,
+      "mbc": 1,
+      "o": [
+       2,
+       "dict"
+      ]
+     }
+    ],
+    "ci": 43,
+    "oc": 2
+   }
+  }
+ ],
+ "rounds": [
+  {
+   "ts": 1798795831,
+   "pin_status": 200,
+   "pin_n": 12,
+   "idd_live": 239,
+   "rows": [
+    {
+     "h": "Western Sydney Wanderers",
+     "a": "Macarthur FC",
+     "lg": "Australia - A League",
+     "idd": {
+      "1": 1.06,
+      "X": 4.58,
+      "2": 17.45
+     },
+     "pin": {
+      "1": 1.211,
+      "X": 5.38,
+      "2": 25.17
+     },
+     "idd_sum": 1.219,
+     "pin_sum": 1.0514,
+     "ev": {
+      "1": -0.1675,
+      "X": -0.1903,
+      "2": -0.3406
+     }
+    }
+   ]
+  },
+  {
+   "ts": 1798795892,
+   "pin_status": 200,
+   "pin_n": 11,
+   "idd_live": 239,
+   "rows": [
+    {
+     "h": "Western Sydney Wanderers",
+     "a": "Macarthur FC",
+     "lg": "Australia - A League",
+     "idd": {
+      "1": 1.06,
+      "X": 4.57,
+      "2": 17.45
+     },
+     "pin": {
+      "1": 1.202,
+      "X": 5.49,
+      "2": 26.69
+     },
+     "idd_sum": 1.2195,
+     "pin_sum": 1.0516,
+     "ev": {
+      "1": -0.1614,
+      "X": -0.2084,
+      "2": -0.3783
+     }
+    }
+   ]
+  },
+  {
+   "ts": 1798795954,
+   "pin_status": 200,
+   "pin_n": 12,
+   "idd_live": 239,
+   "rows": [
+    {
+     "h": "Western Sydney Wanderers",
+     "a": "Macarthur FC",
+     "lg": "Australia - A League",
+     "idd": {
+      "1": 1.06,
+      "X": 4.44,
+      "2": 17.45
+     },
+     "pin": {
+      "1": 1.196,
+      "X": 5.59,
+      "2": 27.84
+     },
+     "idd_sum": 1.2259,
+     "pin_sum": 1.0509,
+     "ev": {
+      "1": -0.1567,
+      "X": -0.2442,
+      "2": -0.4036
+     }
+    }
+   ]
+  },
+  {
+   "ts": 1798796015,
+   "pin_status": 200,
+   "pin_n": 12,
+   "idd_live": 239,
+   "rows": []
+  },
+  {
+   "ts": 1798796077,
+   "pin_status": 200,
+   "pin_n": 11,
+   "idd_live": 239,
+   "rows": []
+  },
+  {
+   "ts": 1798796138,
+   "pin_status": 200,
+   "pin_n": 12,
+   "idd_live": 239,
+   "rows": []
+  },
+  {
+   "ts": 1798796200,
+   "pin_status": 200,
+   "pin_n": 12,
+   "idd_live": 239,
+   "rows": []
+  },
+  {
+   "ts": 1798796261,
+   "pin_status": 200,
+   "pin_n": 11,
+   "idd_live": 239,
+   "rows": []
+  },
+  {
+   "ts": 1798796323,
+   "pin_status": 200,
+   "pin_n": 11,
+   "idd_live": 239,
+   "rows": []
+  },
+  {
+   "ts": 1798796384,
+   "pin_status": 200,
+   "pin_n": 12,
+   "idd_live": 239,
+   "rows": []
+  },
+  {
+   "ts": 1798796446,
+   "pin_status": 200,
+   "pin_n": 12,
+   "idd_live": 239,
+   "rows": []
+  },
+  {
+   "ts": 1798796507,
+   "pin_status": 200,
+   "pin_n": 12,
+   "idd_live": 239,
+   "rows": []
+  }
+ ]
+}
